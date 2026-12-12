@@ -21,6 +21,7 @@ dist/
 build/
 frontend/dist/
 backend/dist/
+*.tsbuildinfo
 
 # Coverage & Test outputs
 coverage/
