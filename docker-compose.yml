@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eventify-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eventify}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eventify_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-eventify}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - eventify_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eventify} -d ${POSTGRES_DB:-eventify}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres_test:
+    image: postgres:16-alpine
+    container_name: eventify-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_TEST_USER:-eventify}
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:-eventify_test_password}
+      POSTGRES_DB: ${POSTGRES_TEST_DB:-eventify_test}
+    ports:
+      - "${POSTGRES_TEST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_TEST_USER:-eventify} -d ${POSTGRES_TEST_DB:-eventify_test}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  eventify_pgdata:
