@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { authRouter } from './routes/auth.routes.js';
+import { eventRouter } from './routes/event.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { errorResponse } from './utils/errors.js';
 
@@ -23,6 +24,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventRouter);
 
   app.use((_req, res) => {
     res.status(404).json(errorResponse('Route not found', 'NOT_FOUND'));
