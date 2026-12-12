@@ -71,7 +71,7 @@ describe('Events Dashboard, Search & Booking Flow', () => {
 
     expect(await screen.findByText('Neon Synth Live')).toBeInTheDocument();
     expect(screen.getByText('Sold Out Tech Conf')).toBeInTheDocument();
-    expect(screen.getByText(/sold out/i)).toBeInTheDocument();
+    expect(screen.getByText('Sold Out')).toBeInTheDocument();
 
     const searchInput = screen.getByPlaceholderText(/search events/i);
     await user.type(searchInput, 'Neon');
@@ -119,7 +119,7 @@ describe('Events Dashboard, Search & Booking Flow', () => {
     const incrementBtn = screen.getByRole('button', { name: /increase tickets/i });
     await user.click(incrementBtn);
 
-    expect(screen.getByText('$100.00')).toBeInTheDocument();
+    expect(screen.getAllByText('$100.00').length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
     expect(await screen.findByText(/confirm your booking/i)).toBeInTheDocument();

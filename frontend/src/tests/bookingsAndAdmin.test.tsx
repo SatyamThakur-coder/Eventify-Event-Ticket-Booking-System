@@ -115,4 +115,54 @@ describe('Booking History, Cancellation & Admin Guard', () => {
     expect(await screen.findByText('Redirected to Events')).toBeInTheDocument();
     expect(eventService.fetchAdminOverview).not.toHaveBeenCalled();
   });
+
+  it('renders admin KPIs and event table for ADMIN users', async () => {
+    localStorage.setItem('eventify_token', 'admin-jwt');
+    localStorage.setItem(
+      'eventify_user',
+      JSON.stringify({ id: 'a1', name: 'Admin', email: 'admin@b.com', role: 'ADMIN' }),
+    );
+
+    vi.mocked(eventService.fetchAdminOverview).mockResolvedValue({
+      stats: { totalEvents: 4, totalBookings: 12, totalTicketsBooked: 28 },
+      events: [
+        {
+          id: 'evt-1',
+          eventCode: 'ADM-01',
+          name: 'Admin Managed Summit',
+          description: 'Desc',
+          venue: 'Main Hall',
+          category: 'Technology',
+          eventDate: new Date(Date.now() + 86400000 * 3).toISOString(),
+          ticketPrice: 99,
+          totalSeats: 200,
+          availableSeats: 172,
+          imageUrl: null,
+        },
+      ],
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminDashboardPage />
+                  </AdminRoute>
+                }
+              />
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Admin Managed Summit')).toBeInTheDocument();
+    expect(screen.getByText('28')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /create event/i })).toBeInTheDocument();
+  });
 });
